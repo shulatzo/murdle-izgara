@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dedektif Izgarası</title>
+<meta name="theme-color" content="#0b6b6b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Izgara">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="claude:search" content="Cinayet bulmacaları için dokunarak işaretlenen mantık ızgarası. Şüpheli, silah ve yer eşleştirilir; ipuçları listeden işlenir, kutular tik ve çarpıyla doldurulur, çelişkiler gösterilir. Takım halinde projeksiyonla oynanabilir. Mantık ızgarası, zebra bulmacası ve katil kim oyunu gibi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#14202b;--muted:#5a6978;--line:#c3cdd7;--accent:#0b6b6b;--accent-ink:#fff;--ok:#1b7f3b;--ok-bg:#dff3e5;--no:#b3261e;--no-bg:#f9e0de;--focus:#1f6feb;--font-display:"Barlow Condensed","Arial Narrow",sans-serif;--font-body:"Barlow",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1620;--panel:#17212d;--ink:#e8eef3;--muted:#98a7b6;--line:#2c3a49;--accent:#4fd1c5;--accent-ink:#06201e;--ok:#6ee7a0;--ok-bg:#12331f;--no:#ff8a80;--no-bg:#3a1a19;--focus:#7ab7ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1620;--panel:#17212d;--ink:#e8eef3;--muted:#98a7b6;--line:#2c3a49;--accent:#4fd1c5;--accent-ink:#06201e;--ok:#6ee7a0;--ok-bg:#12331f;--no:#ff8a80;--no-bg:#3a1a19;--focus:#7ab7ff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font-body);-webkit-text-size-adjust:100%}
+button,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.ic{width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+.ic.big{width:34px;height:34px;color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .ic{width:30px;height:30px;color:var(--accent)}
+h2 .ic,.card h2 .ic{color:var(--accent);margin-right:8px;align-self:center}
+.card h2{align-items:center}
+.card h2 .tl{display:flex;align-items:center}
+.cell .ic{width:62%;height:62%;stroke-width:3}
+.cell.x .ic{stroke-width:2.6}
+.cgroup h3{display:flex;align-items:center;gap:8px}
+.cgroup h3 .ic{color:var(--accent)}
+.ccard strong{display:flex;align-items:center;gap:8px}
+.ccard strong .ic{color:var(--accent);width:1.05em;height:1.05em}
+.case summary{display:flex;align-items:center;gap:10px;list-style:none}
+.case summary::-webkit-details-marker{display:none}
+.case summary .ic{color:var(--accent)}
+.case summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+.case[open] summary::after{transform:rotate(-135deg)}
+.clue{align-items:flex-start}
+.clue[aria-pressed="true"]::after{content:"";margin-left:auto;flex:none;width:20px;height:20px;background:var(--ok);-webkit-mask:var(--chk) center/contain no-repeat;mask:var(--chk) center/contain no-repeat}
+:root{--chk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E")}
+.verdict.good::before,.verdict.bad::before,.verdict.info::before{content:"";display:inline-block;width:1.1em;height:1.1em;margin-right:8px;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--chk) center/contain no-repeat;mask:var(--chk) center/contain no-repeat}
+.verdict.bad::before{-webkit-mask-image:var(--xx);mask-image:var(--xx)}
+:root{--xx:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
+.tools .btn.icon-only{min-width:40px;padding:6px 10px}
+#installBtn{display:none}
+body.can-install #installBtn{display:inline-flex}
+@media (max-width:760px){.tools .btn .lbl{display:none}.tools .btn{min-width:42px;padding:6px 10px}.top{padding:10px 12px}.brand{font-size:22px}}
+@media (max-width:760px){body.present .tools .btn .lbl{display:inline}}
+/* ekler */
+body.appx-open .layout,body.appx-open .editor{display:none!important}
+.appx{max-width:960px;margin:0 auto;padding:18px 20px 60px}
+.appx[hidden]{display:none}
+.appx-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between}
+.appx-head h1{display:flex;align-items:center;gap:10px;font:700 34px/1.05 var(--font-display);letter-spacing:.02em;margin:0}
+.appx-head h1 .ic{color:var(--accent);width:34px;height:34px}
+.appx-note{color:var(--muted);max-width:70ch;margin:10px 0 14px}
+.appx-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tab{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);border-radius:10px;cursor:pointer;font-weight:500}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ek{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.ek[hidden]{display:none}
+.ek h2{display:flex;align-items:center;gap:10px;font:700 28px/1.1 var(--font-display);letter-spacing:.03em;text-transform:uppercase;margin:0 0 12px}
+.ek h3{font:700 20px/1.2 var(--font-display);letter-spacing:.04em;text-transform:uppercase;margin:22px 0 6px;color:var(--accent)}
+.ek p,.ek li{max-width:78ch}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.rule{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.rule span{color:var(--muted)}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:1.6em;height:1.6em;border-radius:6px;font-weight:700}
+.mk.x{color:var(--no);background:var(--no-bg)}.mk.t{color:var(--ok);background:var(--ok-bg)}
+ul.tick,ol.tick{padding-left:22px}
+ul.tick li,ol.tick li{margin:6px 0}
+.example{padding:14px 16px;border:1px dashed var(--line);border-radius:12px;background:var(--bg)}
+.example ol{margin:6px 0;padding-left:22px}
+.steps{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.step{display:flex;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.step h3{margin:0 0 4px}
+.step p{margin:0}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font:700 18px var(--font-display)}
+.tip{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;background:var(--ok-bg);color:var(--ink);margin-top:16px}
+.tip .ic{color:var(--ok);margin-top:3px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:10px 0}
+.legend div{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.legend .ic{color:var(--accent);width:28px;height:28px}
+.legend span{color:var(--muted)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 15px var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 010 6.6M18 14.8c2.4.7 3.5 2.4 3.5 5.2"/></symbol><symbol id="i-knife" viewBox="0 0 24 24"><path d="M20 4L9.5 14.5"/><path d="M7.5 12.5l4 4"/><path d="M9.5 14.5L4 20"/><path d="M14 6l4 4"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5l12 7.5-12 7.5z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M4.5 10A8 8 0 118 19"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></symbol><symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol><symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4M16 8l4 4-4 4M20 12H9"/></symbol><symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18z" fill="currentColor"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5z"/><path d="M8 7h8M8 11h6"/><path d="M20 17v4H6.5A2.5 2.5 0 014 18.5"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></symbol><symbol id="i-wand" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol><symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 3a8 8 0 00-5 14v3h10v-3a8 8 0 00-5-14z"/><circle cx="9" cy="11" r="1.5"/><circle cx="15" cy="11" r="1.5"/><path d="M10 20v-2M14 20v-2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol></svg>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font:700 26px/1 var(--font-display);letter-spacing:.04em;text-transform:uppercase;margin-right:auto}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.btn{min-height:40px;padding:6px 14px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sel{min-height:40px;padding:6px 10px;border:1px solid var(--line);background:var(--panel);border-radius:8px;max-width:100%}
+.tag{font-size:14px;color:var(--muted)}
+.timer{font:600 28px/1 var(--font-body);font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:center}
+</style>
+<header class="top">
+  <div class="brand"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>Dedektif Izgarası</span></div>
+  <div class="tools">
+    <label for="puzzleSel" class="sr">Bulmaca</label>
+    <select id="puzzleSel" class="sel"></select>
+    <span id="solvedCount" class="tag"></span>
+    <button id="nextBtn" class="btn" type="button" title="Sonraki bulmaca"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg><span class="lbl">Sonraki</span></button>
+    <button id="newBtn" class="btn" type="button" title="Yeni bulmaca"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span class="lbl">Yeni</span></button>
+    <button id="editBtn" class="btn" type="button" title="Bulmacayı düzenle"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg><span class="lbl">Düzenle</span></button>
+    <button id="presentBtn" class="btn" type="button" aria-pressed="false" title="Sunum modu"><svg class="ic" aria-hidden="true"><use href="#i-screen"/></svg><span class="lbl">Sunum</span></button>
+    <button id="themeBtn" class="btn" type="button" title="Tema"><svg class="ic" aria-hidden="true"><use href="#i-theme"/></svg><span class="lbl">Tema</span></button>
+    <button id="appxBtn" class="btn" type="button" title="Ekler: oyun rehberi"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span class="lbl">Ekler</span></button>
+    <button id="installBtn" class="btn primary" type="button" title="Uygulamayı kur"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span class="lbl">Kur</span></button>
+  </div>
+</header>
+
+<style>
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.editor{display:none;margin:16px 20px 0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.editor.open{display:block}
+.editor h2{font:700 22px/1.1 var(--font-display);letter-spacing:.03em;text-transform:uppercase;margin:0 0 8px}
+.editor p{margin:0 0 10px;color:var(--muted);max-width:70ch}
+.editor textarea{width:100%;min-height:210px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.editor .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.err{color:var(--no);font-weight:500}
+.editor .msg{color:var(--muted);flex-basis:100%}
+</style>
+<section id="editor" class="editor" aria-label="Bulmaca ekle veya düzenle">
+  <h2 id="editorTitle">Yeni bulmaca</h2>
+  <p>Kitaptaki bulmacayı aşağıdaki biçimde yazın. Her kategoride aynı sayıda öğe olmalı (2 ile 6 arası), isimlerde virgül kullanmayın. Seviye satırı bulmacayı listede seviyesine göre gruplar (örneğin Başlangıç). Giriş, Bilgiler ve Cevap satırları isteğe bağlıdır. Birden fazla bulmacayı aralarına --- yazarak tek seferde ekleyebilirsiniz. Bilgiler bölümüne şüphelilerin özelliklerini, silahların ağırlığını ve yerlerin iç ya da dış mekân olduğunu “İsim: bilgi” biçiminde yazın. Cevap satırını doldurursanız oyun cevabı kontrol eder.</p>
+  <label for="editorText" class="sr">Bulmaca metni</label>
+  <textarea id="editorText" spellcheck="false" placeholder="Başlık: Bulmaca adı&#10;Seviye: Başlangıç&#10;Giriş: Bulmacanın başındaki kısa hikâye&#10;Şüpheliler: Ali, Ayşe, Can&#10;Silahlar: Bıçak, Zehir, Şamdan&#10;Yerler: Salon, Bahçe, Mutfak&#10;Bilgiler:&#10;Ali: Erkek • 1.80 • Solak • Mavi gözlü • Sarı saçlı&#10;Bıçak: Hafif&#10;Salon: İç mekân&#10;İpuçları:&#10;- Birinci ipucu&#10;- İkinci ipucu&#10;Cevap: Ali | Bıçak | Salon"></textarea>
+  <div class="row">
+    <button id="editorSave" class="btn primary" type="button"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><span class="lbl">Kaydet</span></button>
+    <button id="editorClose" class="btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span class="lbl">Kapat</span></button>
+    <button id="editorDelete" class="btn" type="button" style="display:none"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span class="lbl">Bulmacayı sil</span></button>
+    <button id="editorExport" class="btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span class="lbl">Tüm bulmacaları metne aktar</span></button>
+    <span id="editorErr" class="err" role="alert"></span>
+    <span id="editorMsg" class="msg" role="status"></span>
+  </div>
+</section>
+
+<style>
+.layout{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-start;padding:18px 20px 40px}
+.board{flex:1 1 640px;min-width:0}
+.side{flex:1 1 320px;max-width:520px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.ptitle{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 12px}
+.ptitle h1{font:700 34px/1.05 var(--font-display);letter-spacing:.02em;margin:0;text-wrap:balance}
+.tag{font-size:14px;color:var(--muted)}
+.gridscroll{overflow-x:auto;padding-bottom:6px}
+.g{display:grid;gap:4px;width:max-content;font-size:var(--fs,14px)}
+.cap{font-size:13px;color:var(--muted);text-align:center;letter-spacing:.06em;text-transform:uppercase}
+.hd{display:flex;align-items:flex-end;justify-content:center;height:var(--hd,120px);padding-bottom:4px}
+.hd span{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%}
+.rl{display:flex;align-items:center;justify-content:flex-end;text-align:right;font-weight:600;line-height:1.15;padding-right:6px;width:var(--lab,120px)}
+.hd.hl,.rl.hl{color:var(--accent)}
+.cell{width:var(--cell,56px);height:var(--cell,56px);padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;font-size:calc(var(--cell,56px)*.55);line-height:1;font-weight:600}
+.cell.hl{border-color:var(--accent)}
+.cell.x{color:var(--no);background:var(--no-bg)}
+.cell.t{color:var(--ok);background:var(--ok-bg)}
+.cell.bad{outline:3px solid var(--no);outline-offset:-3px}
+.sp{width:12px}
+.sep{grid-column:1/-1;height:10px}
+.gtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:12px}
+.chk{display:flex;align-items:center;gap:8px;min-height:40px;color:var(--muted)}
+.chk input{width:20px;height:20px;accent-color:var(--accent)}
+.status{min-height:24px;margin-top:8px;font-weight:500}
+.status.warn{color:var(--no)}
+.case{margin-top:18px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.case summary{cursor:pointer;font:700 22px/1.1 var(--font-display);letter-spacing:.04em;text-transform:uppercase}
+.case .intro{margin:10px 0 0;max-width:80ch}
+.cgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:12px}
+.cgroup h3{margin:0 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ccard{display:flex;flex-direction:column;gap:2px;padding:8px 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);line-height:1.35}
+.ccard span{color:var(--muted);white-space:pre-line}
+</style>
+<section id="appx" class="appx" aria-label="Ekler" hidden>
+  <div class="appx-head">
+    <h1><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg> Ekler: oyun rehberi</h1>
+    <button id="appxBack" class="btn primary" type="button"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span class="lbl">Bulmacaya dön</span></button>
+  </div>
+  <p class="appx-note">Bu ekler Dedektif Izgarası'na göre yazılmış özgün bir rehberdir. Ek A kuralları, Ek B mantık yöntemlerini, Ek C bilgi kartlarıyla ipucu kalıplarını, Ek D ekip oyununu anlatır.</p>
+  <div class="appx-tabs" role="tablist" aria-label="Ek seçimi">
+    <button class="tab" role="tab" id="tab-a" data-ek="a" aria-selected="true" aria-controls="ek-a"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg><span>Ek A · Kurallar</span></button>
+    <button class="tab" role="tab" id="tab-b" data-ek="b" aria-selected="false" aria-controls="ek-b"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg><span>Ek B · Mantık yöntemleri</span></button>
+    <button class="tab" role="tab" id="tab-c" data-ek="c" aria-selected="false" aria-controls="ek-c"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>Ek C · İpucu sözlüğü</span></button>
+    <button class="tab" role="tab" id="tab-d" data-ek="d" aria-selected="false" aria-controls="ek-d"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Ek D · Ekip oyunu</span></button>
+  </div>
+
+  <article id="ek-a" class="ek" role="tabpanel" aria-labelledby="tab-a">
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg> Ek A · Oyunun kuralları</h2>
+    <p>Her vakada aynı sayıda <b>şüpheli</b>, <b>silah</b> ve <b>yer</b> vardır. Amaç, her şüphelinin hangi silahı getirdiğini ve hangi yerde bulunduğunu bulmak, sonra da cesedin bulunduğu yerden katili okumaktır.</p>
+    <div class="rules">
+      <div class="rule"><svg class="ic big" aria-hidden="true"><use href="#i-user"/></svg><b>Şüpheliler</b><span>Her şüpheli yalnızca bir silah getirdi ve yalnızca bir yerde bulundu.</span></div>
+      <div class="rule"><svg class="ic big" aria-hidden="true"><use href="#i-knife"/></svg><b>Silahlar</b><span>Her silah tek bir şüpheliye ve tek bir yere aittir. İki şüpheli aynı silahı taşımaz.</span></div>
+      <div class="rule"><svg class="ic big" aria-hidden="true"><use href="#i-pin"/></svg><b>Yerler</b><span>Her yerde tam bir şüpheli ve tam bir silah vardır. Ceset bu yerlerden birinde bulunur.</span></div>
+    </div>
+    <h3>Katili nasıl buluruz?</h3>
+    <p>Ceset hangi yerde bulunduysa, o yerdeki şüpheli katildir ve o yerdeki silah cinayet silahıdır. Yani önce tüm eşleşmeleri çözer, sonra “Ceset … bulundu” ipucuna bakarsınız.</p>
+    <h3>Izgarayı okumak</h3>
+    <p>Izgara üç bloktan oluşur: silah × şüpheli, silah × yer ve yer × şüpheli. Bir kutuya her dokunuşta sırayla <b>boş → <span class="mk x">✕</span> → <span class="mk t">✓</span></b> döngüsü işler. <span class="mk t">✓</span> “bu eşleşme doğru”, <span class="mk x">✕</span> “bu eşleşme yanlış” demektir.</p>
+    <ul class="tick">
+      <li>Bir satırda ve bir sütunda en fazla bir ✓ olabilir; sonunda tam bir ✓ kalır.</li>
+      <li>Bir ✓ koyduğunuzda aynı satır ve sütundaki diğer kutular ✕ olur. “Çıkarım yap” bunu sizin için yapar.</li>
+      <li>Çelişki olursa (örneğin bir satırda iki ✓) ilgili kutular kırmızı çerçeveyle işaretlenir.</li>
+    </ul>
+    <h3>Küçük bir örnek</h3>
+    <div class="example">
+      <p><b>Şüpheliler:</b> Ada, Bora, Cem · <b>Silahlar:</b> Halat, Çekiç, Mum standı · <b>Yerler:</b> Kütüphane, Bodrum, Çatı</p>
+      <ol>
+        <li>Ada Bodrum'da bulunmuyordu.</li>
+        <li>Halat Çatı'da bulunuyordu.</li>
+        <li>Bora çekici getirmişti.</li>
+        <li>Cem Kütüphane'de bulunuyordu.</li>
+        <li>Ceset Bodrum'da bulundu.</li>
+      </ol>
+      <p><b>Çözüm:</b> Cem Kütüphane'de (4). Ada Bodrum'da olamaz (1) ve Kütüphane de doludur, o hâlde Ada Çatı'dadır; geriye Bora için Bodrum kalır. Halat Çatı'dadır (2), Çatı'da Ada vardır, yani Ada halatı getirmişti. Bora çekiçle Bodrum'dadır (3). Ceset Bodrum'da bulunduğuna göre <b>katil Bora, silah çekiç, yer Bodrum</b>.</p>
+    </div>
+  </article>
+
+  <article id="ek-b" class="ek" role="tabpanel" aria-labelledby="tab-b" hidden>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg> Ek B · Mantık yöntemleri</h2>
+    <p>Bulmacalar yukarıdaki kuralların dışında hiçbir bilgi istemez. Takıldığınızda aşağıdaki yöntemleri sırayla deneyin.</p>
+    <div class="steps">
+      <div class="step"><span class="num">1</span><div><h3>Doğrudan ipuçlarını işleyin</h3><p>“X, Y'de bulunuyordu” gibi kesin ipuçlarıyla ✓, “bulunmuyordu” gibi olumsuz ipuçlarıyla ✕ koyun. Her işlediğiniz ipucuna dokunarak üstünü çizin, böylece neyin kaldığını görürsünüz.</p></div></div>
+      <div class="step"><span class="num">2</span><div><h3>Eleme ve tek kalan kutu</h3><p>Bir satırda ya da sütunda yalnızca bir boş kutu kaldıysa orası ✓ olmak zorundadır. Her ✓ ardından satır ve sütununu ✕ ile kapatın.</p></div></div>
+      <div class="step"><span class="num">3</span><div><h3>Üçgen kuralı (geçişkenlik)</h3><p>Ada = halat ve halat = Çatı ise Ada = Çatı. Ada = halat ve Ada ≠ Çatı ise halat ≠ Çatı. Üç blok birbirini besler; bir bloktaki ✓ diğer ikisinde yeni kutular açar.</p></div></div>
+      <div class="step"><span class="num">4</span><div><h3>“Ya da” ipuçları</h3><p>“Ya A ya da B” ipucunda iki seçenekten <b>tam biri</b> doğrudur, ikisi birden olmaz. Biri ✕ çıkarsa diğeri ✓ olur. İki seçenek birbiriyle çelişiyorsa (aynı şüpheli iki ayrı yerde) hangisinin doğru olabileceğini bulursunuz. Bekletin, başka bir ipucu birini eleyince geri dönün.</p></div></div>
+      <div class="step"><span class="num">5</span><div><h3>“Hiçbiri” ve “en … olan” ipuçları</h3><p>“Siyah saçlı şüphelilerin hiçbiri …” ipucu, o gruptaki herkes için ✕ demektir. “En uzun boylu şüpheli …” ipucunda önce bilgi kartlarından o kişinin adını bulun.</p></div></div>
+      <div class="step"><span class="num">6</span><div><h3>Deneme ve çelişki</h3><p>Hiçbir şey kesin değilken iki olasılıktan birini varsayın, mantığı sürdürün. Bir çelişkiye varırsanız varsayımınız yanlıştır, kutuyu ✕ yapın. “Geri al” düğmesi denemeleri güvenle geri almanızı sağlar.</p></div></div>
+    </div>
+    <p class="tip"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> <b>Çıkarım yap</b> düğmesi yalnızca ✓ ve ✕ kurallarından kesinleşen kutuları doldurur; ipuçlarını sizin yerinize çözmez. İpucu işlemek yine ekibin işidir.</p>
+  </article>
+
+  <article id="ek-c" class="ek" role="tabpanel" aria-labelledby="tab-c" hidden>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg> Ek C · Bilgi kartları ve ipucu sözlüğü</h2>
+    <h3>Vaka bilgileri kartları</h3>
+    <p>Orta seviyeden itibaren ipuçları isimle değil özellikle anlatılır (“kel şüpheli”, “hafif silahlar”). Bunların kim olduğunu “Vaka bilgileri” bölümündeki kartlardan bulursunuz.</p>
+    <div class="legend">
+      <div><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><b>Şüpheli kartı</b><span>cinsiyet • boy (metre) • solak/sağlak • göz rengi • saç rengi (ya da kel)</span></div>
+      <div><svg class="ic" aria-hidden="true"><use href="#i-knife"/></svg><b>Silah kartı</b><span>ağırlık sınıfı: Hafif, Ne hafif ne ağır, Ağır</span></div>
+      <div><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><b>Yer kartı</b><span>İç mekân ya da dış mekân</span></div>
+    </div>
+    <h3>İpucu kalıpları</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">İpucu kalıbı</th><th scope="col">Ne yapılır?</th></tr></thead>
+      <tbody>
+        <tr><td>“X, Y'de bulunuyordu / X silahı getirmişti”</td><td>İlgili kutuya ✓, satır ve sütunun kalanına ✕.</td></tr>
+        <tr><td>“X, Y'de bulunmuyordu / getirmemişti”</td><td>Yalnızca o kutuya ✕.</td></tr>
+        <tr><td>“Ya A ya da B”</td><td>Tam biri doğru. Biri elenince diğerini ✓ yapın.</td></tr>
+        <tr><td>“… şüphelilerin hiçbiri …”</td><td>Gruptaki her şüpheli için ✕ (kartlardan grubu bulun).</td></tr>
+        <tr><td>“En kısa / en uzun boylu şüpheli …”</td><td>Boyları karşılaştırıp kişiyi bulun, sonra normal ipucu gibi işleyin.</td></tr>
+        <tr><td>“Hafif silahlar …” / “İç mekânda …”</td><td>Sınıftaki her silah ya da yer için aynı kuralı uygulayın.</td></tr>
+        <tr><td>“Ceset … bulundu” (ya da “bir dış mekânda”)</td><td>Katilin yerini verir. Tür verildiyse yalnızca o türdeki yerler kalır.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="tip"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> Zorluk arttıkça ipucu sayısı da, “ya da” ve grup ipuçları da artar. Kolay vakalar çoğunlukla doğrudan ipuçlarıyla çözülür.</p>
+  </article>
+
+  <article id="ek-d" class="ek" role="tabpanel" aria-labelledby="tab-d" hidden>
+    <h2><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg> Ek D · Ekip oyunu ve kurulum</h2>
+    <h3>Projeksiyonla oynamak</h3>
+    <ul class="tick">
+      <li><b>Sunum modu</b> büyük ızgarayı ve ipuçlarını gösterir, gereksiz düğmeleri gizler. “Sonraki bulmaca” sunum modunda da görünür.</li>
+      <li>Ekipten biri ipuçlarını yüksek sesle okur, bir kişi ızgarayı işaretler, bir kişi süreyi tutar. Her turda rolleri değiştirin.</li>
+      <li>Bir ipucunu işledikten sonra ipucuna dokunup üstünü çizin; ekip neyin bittiğini görsün.</li>
+    </ul>
+    <h3>Önerilen oyun düzeni</h3>
+    <ol class="tick">
+      <li>Kolay vakalarla başlayıp Orta, Zor ve Çok zor seviyelere geçin.</li>
+      <li>Süre tutun: “Başlat” ile sayaç çalışır, doğru cevapta kendiliğinden durur.</li>
+      <li>Tahmin etmeden önce ızgarayı doldurun. “Cevabı kontrol et” kaç cevabın doğru olduğunu söyler, hangisinin yanlış olduğunu söylemez.</li>
+      <li>Puan için bir öneri: doğru cevaba 10 puan verin, her yanlış denemede 2 puan düşün, en hızlı ekibe 3 bonus puan ekleyin.</li>
+    </ol>
+    <h3>Kitaptaki bulmacaları eklemek</h3>
+    <p>“Yeni bulmaca” ile kendi bulmacanızı yazabilirsiniz. Şüpheli, silah ve yer adlarını, ipuçlarını, istenirse cevabı ve bilgi kartlarını girin. “Tüm bulmacaları metne aktar” yedek almak içindir.</p>
+    <h3>Telefona ya da bilgisayara kurmak</h3>
+    <ul class="tick">
+      <li>Tarayıcı destekliyorsa üstteki <b>Kur</b> düğmesi görünür; dokununca uygulama ana ekrana eklenir.</li>
+      <li>iPhone'da Safari'de Paylaş menüsünden “Ana Ekrana Ekle”yi seçin.</li>
+      <li>Bir kez açıldıktan sonra tüm bulmacalar çevrimdışı da çalışır.</li>
+      <li>İlerlemeniz (işaretler, çözülenler, kendi bulmacalarınız) yalnızca o cihazın tarayıcısında saklanır. Başka cihaza taşımak için dışa aktarmayı kullanın.</li>
+    </ul>
+  </article>
+</section>
+
+<main class="layout">
+  <section class="board" aria-label="Mantık ızgarası">
+    <div class="ptitle"><h1 id="ptitle"></h1><span id="ptag" class="tag"></span></div>
+    <div id="gridscroll" class="gridscroll"><div id="grid" class="g"></div></div>
+    <div class="gtools">
+      <button id="undoBtn" class="btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg><span class="lbl">Geri al</span></button>
+      <button id="inferBtn" class="btn" type="button" title="Kesinleşen kutuları kendiliğinden doldurur"><svg class="ic" aria-hidden="true"><use href="#i-wand"/></svg><span class="lbl">Çıkarım yap</span></button>
+      <button id="clearBtn" class="btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span class="lbl">Izgarayı temizle</span></button>
+      <label class="chk"><input id="autoChk" type="checkbox"> Her işaretten sonra çıkarım yap</label>
+    </div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <details id="caseInfo" class="case" open>
+      <summary><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span>Vaka bilgileri</span></summary>
+      <p id="intro" class="intro"></p>
+      <div id="caseGroups" class="cgroups"></div>
+    </details>
+  </section>
+
+  <aside class="side">
+<style>
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{display:flex;justify-content:space-between;align-items:baseline;font:700 22px/1.1 var(--font-display);letter-spacing:.04em;text-transform:uppercase;margin:0 0 10px}
+.card h2 small{font:500 14px var(--font-body);letter-spacing:0;text-transform:none;color:var(--muted)}
+.clues{list-style:none;margin:0;padding:0;counter-reset:c;display:flex;flex-direction:column;gap:6px}
+.clues li{counter-increment:c}
+.clue{display:flex;gap:10px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;font-size:var(--cfs,17px);line-height:1.35}
+.clue::before{content:counter(c);font-weight:700;color:var(--accent);min-width:1.4em}
+.clue[aria-pressed="true"]{text-decoration:line-through;color:var(--muted);background:transparent}
+.note{margin:10px 0 0;font-size:14px;color:var(--muted)}
+</style>
+    <section class="card" aria-label="İpuçları">
+      <h2><span class="tl"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>İpuçları</span> <small id="clueCount"></small></h2>
+      <ol id="clues" class="clues"></ol>
+      <p id="clueNote" class="note"></p>
+    </section>
+<style>
+.ans{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
+.ans label{font-weight:600}
+.verdict{margin-top:12px;padding:10px 12px;border-radius:8px;font-weight:500;display:none}
+.verdict.show{display:block}
+.verdict.good{background:var(--ok-bg);color:var(--ok)}
+.verdict.bad{background:var(--no-bg);color:var(--no)}
+.verdict.info{background:var(--bg);color:var(--muted)}
+</style>
+    <section class="card" aria-label="Cevap">
+      <h2><span class="tl"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>Cevap</span></h2>
+      <div class="ans">
+        <label for="aS">Kim?</label><select id="aS" class="sel"></select>
+        <label for="aW">Neyle?</label><select id="aW" class="sel"></select>
+        <label for="aP">Nerede?</label><select id="aP" class="sel"></select>
+      </div>
+      <div class="row" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button id="checkBtn" class="btn primary" type="button"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="lbl">Cevabı kontrol et</span></button>
+      </div>
+      <div id="verdict" class="verdict" role="status" aria-live="polite"></div>
+    </section>
+<style>
+.timerbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+</style>
+    <section class="card" aria-label="Süre">
+      <h2><span class="tl"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Süre</span></h2>
+      <div class="timerbox">
+        <span id="timer" class="timer">00:00</span>
+        <button id="tStart" class="btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span class="lbl">Başlat</span></button>
+        <button id="tReset" class="btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg><span class="lbl">Sıfırla</span></button>
+      </div>
+    </section>
+  </aside>
+</main>
+<style>
+body.present .tools>:not(#presentBtn):not(#nextBtn){display:none}
+body.present .case{font-size:var(--cfs)}
+body.present .top{padding:10px 20px}
+body.present{--cfs:22px}
+body.present .side{flex-basis:460px;max-width:600px}
+body.present .ptitle h1{font-size:44px}
+body.present .timer{font-size:40px}
+</style>
+
+<script>
+(function(){
+var BUILTIN=[{"id": "g001", "title": "Gece treni · Vaka 1", "level": "Özgün · Kolay", "intro": "Karlı bir gecede ilerleyen yolcu treninde bir yolcu ölü bulundu. Tren bir sonraki istasyona kadar durmayacak. Olay yerinde 3 şüpheli var.", "suspects": ["Muhasebeci Gül", "Terzi Nermin", "Fotoğrafçı Pelin"], "weapons": ["Demir valiz kilidi", "Bakır semaver", "Zehirli çay bardağı"], "places": ["Yataklı Vagon", "Son Vagonun Platformu", "Lokomotif Çatısı"], "clues": ["Fotoğrafçı Pelin Son Vagonun Platformu'nda bulunuyordu.", "Terzi Nermin Lokomotif Çatısı'nda bulunuyordu.", "Fotoğrafçı Pelin bakır semaveri getirmişti.", "Zehirli çay bardağı Yataklı Vagon'da bulunmuyordu.", "Ceset Son Vagonun Platformu'nda bulundu."], "answer": {"s": 2, "w": 1, "p": 1}, "info": {"suspects": ["Her kuruşun hesabını tutan ve sorulmadan da cevap veren titiz bir muhasebeci. | Kadın • 1.56 • Sağlak • Gri gözlü • Sarı saçlı", "Bir bakışta ölçünüzü alan, iğnesini de hiç elinden bırakmayan usta bir terzi. | Kadın • 1.62 • Solak • Gri gözlü • Beyaz saçlı", "Her anı bir kareye sığdırmaya çalışan, kendisi hiç görünmeyen bir fotoğrafçı. | Kadın • 1.71 • Solak • Yeşil gözlü • Siyah saçlı"], "weapons": ["Eski bir sandıktan sökülmüş, ne hafif ne ağır, sağlam bir kilit. | Ne hafif ne ağır", "Kompartıman çayını yıllardır kaynatan, zamanla ağırlaşmış parlak bir semaver. | Ağır", "Kenarında hafif acı bir koku bırakan, ince belli bir çay bardağı. | Hafif"], "places": ["Dar koridorlu, kapıları kilitli kompartımanlarla dolu uzun bir vagon. | İç mekân", "Kuyruk lambasının altında, raylara açılan küçük bir balkon. | Dış mekân", "Rüzgâr ve kömür dumanı altında, ancak cesur olanların çıktığı açık bir yer. | Dış mekân"]}}];
+var KEY='dedektif-izgarasi-v1';
+var store={custom:[],states:{},last:null,theme:null};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==='object'){store.custom=Array.isArray(o.custom)?o.custom:[];store.states=o.states||{};store.last=o.last||null;store.theme=o.theme||null;}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+load();
+
+function $(id){return document.getElementById(id);}
+function ic(n){return '<svg class="ic" aria-hidden="true"><use href="#i-'+n+'"/></svg>';}
+function setBtn(b,icon,text){b.innerHTML=ic(icon)+'<span class="lbl">'+text+'</span>';}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
+function norm(s){return String(s).toLocaleLowerCase('tr').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/\s+/g,' ').trim();}
+
+var puzzles=[],p=null,n=0,cs=null,hist=[],cellEls={},hover=null;
+function allPuzzles(){return BUILTIN.map(function(b){var c=JSON.parse(JSON.stringify(b));c.builtin=true;return c;}).concat(store.custom);}
+function blank(k){var m=[];for(var i=0;i<k;i++){m.push(new Array(k).fill(0));}return m;}
+function newState(k,clueCount){return {st:{ws:blank(k),wp:blank(k),ps:blank(k)},done:new Array(clueCount).fill(false),ans:{s:-1,w:-1,p:-1},solved:false};}
+
+function fillSelect(sel,list){sel.innerHTML='';var o=mk('option','','Seçin');o.value='-1';sel.appendChild(o);list.forEach(function(t,i){var x=mk('option','',t);x.value=String(i);sel.appendChild(x);});}
+
+var ordered=[];
+function renderSelect(){
+  var sel=$('puzzleSel');sel.innerHTML='';
+  var order=['Özgün · Kolay','Özgün · Orta','Özgün · Zor','Özgün · Çok zor','Başlangıç','Okült Ortamlar','Çetin Ceviz','İmkânsız'].map(norm),groups={},names=[],solved=0;
+  puzzles.forEach(function(q){
+    var g=q.level||(q.builtin?'Hazır bulmacalar':'Seviyesiz');
+    if(!groups[g]){groups[g]=[];names.push(g);}
+    groups[g].push(q);
+    var st=store.states[q.id];if(st&&st.solved){solved++;}
+  });
+  function rank(x){if(x==='Seviyesiz')return 99;var i=order.indexOf(norm(x));return i<0?50:i;}
+  names.sort(function(a,b){return rank(a)-rank(b);});
+  ordered=[];
+  names.forEach(function(g){
+    var og=document.createElement('optgroup');og.label=g;
+    groups[g].forEach(function(q){
+      var st=store.states[q.id];
+      var o=mk('option','',(st&&st.solved?'✓ ':'')+q.title);o.value=q.id;og.appendChild(o);ordered.push(q);
+    });
+    sel.appendChild(og);
+  });
+  sel.value=p.id;
+  $('solvedCount').textContent='Çözülen: '+solved+' / '+puzzles.length;
+}
+
+function openPuzzle(id){
+  puzzles=allPuzzles();
+  p=puzzles.filter(function(q){return q.id===id;})[0]||puzzles[0];
+  n=p.suspects.length;
+  var s=store.states[p.id];
+  if(!s||!s.st||s.st.ws.length!==n||s.done.length!==p.clues.length){s=newState(n,p.clues.length);store.states[p.id]=s;}
+  cs=s;hist=[];store.last=p.id;save();
+  renderSelect();
+  $('ptitle').textContent=p.title;
+  updateTag();
+  buildGrid();renderClues();renderCase();
+  fillSelect($('aS'),p.suspects);fillSelect($('aW'),p.weapons);fillSelect($('aP'),p.places);
+  $('aS').value=String(cs.ans.s);$('aW').value=String(cs.ans.w);$('aP').value=String(cs.ans.p);
+  $('verdict').className='verdict';$('verdict').textContent='';
+  var hasOr=p.clues.some(function(c){return /ya da/i.test(c);});
+  $('clueNote').textContent=hasOr?'“Ya … ya da …” ipuçlarında yalnızca biri doğrudur.':'';
+  fit();paint();
+}
+
+function updateTag(){
+  $('ptag').textContent=(p.level?p.level+' · ':'')+n+' şüpheli, '+n+' silah, '+n+' yer'+(cs.solved?' · çözüldü':'');
+}
+
+function buildGrid(){
+  var g=$('grid');g.innerHTML='';
+  g.style.gridTemplateColumns='var(--lab) repeat('+n+',var(--cell)) 12px repeat('+n+',var(--cell))';
+  cellEls={ws:[],wp:[],ps:[]};
+  var i,j;
+  g.appendChild(mk('div'));
+  var c1=mk('div','cap','Şüpheliler');c1.style.gridColumn='span '+n;g.appendChild(c1);
+  g.appendChild(mk('div','sp'));
+  var c2=mk('div','cap','Yerler');c2.style.gridColumn='span '+n;g.appendChild(c2);
+  g.appendChild(mk('div'));
+  function head(name,col){var h=mk('div','hd');h.dataset.col=col;var s=mk('span','',name);s.title=name;h.appendChild(s);return h;}
+  for(j=0;j<n;j++){g.appendChild(head(p.suspects[j],'S'+j));}
+  g.appendChild(mk('div','sp'));
+  for(j=0;j<n;j++){g.appendChild(head(p.places[j],'Q'+j));}
+  function rowLabel(name,row){var l=mk('div','rl',name);l.dataset.row=row;l.title=name;return l;}
+  for(i=0;i<n;i++){
+    g.appendChild(rowLabel(p.weapons[i],'W'+i));
+    cellEls.ws[i]=[];cellEls.wp[i]=[];
+    for(j=0;j<n;j++){cellEls.ws[i][j]=makeCell('ws',i,j,'W'+i,'S'+j,p.weapons[i]+' ve '+p.suspects[j]);g.appendChild(cellEls.ws[i][j]);}
+    g.appendChild(mk('div','sp'));
+    for(j=0;j<n;j++){cellEls.wp[i][j]=makeCell('wp',i,j,'W'+i,'Q'+j,p.weapons[i]+' ve '+p.places[j]);g.appendChild(cellEls.wp[i][j]);}
+  }
+  g.appendChild(mk('div','sep'));
+  for(i=0;i<n;i++){
+    g.appendChild(rowLabel(p.places[i],'P'+i));
+    cellEls.ps[i]=[];
+    for(j=0;j<n;j++){cellEls.ps[i][j]=makeCell('ps',i,j,'P'+i,'S'+j,p.places[i]+' ve '+p.suspects[j]);g.appendChild(cellEls.ps[i][j]);}
+    var f=mk('div');f.style.gridColumn='span '+(n+1);g.appendChild(f);
+  }
+}
+
+function makeCell(m,r,c,rowId,colId,label){
+  var b=mk('button','cell');b.type='button';b.dataset.row=rowId;b.dataset.col=colId;b.dataset.label=label;
+  b.addEventListener('click',function(){setCell(m,r,c,(cs.st[m][r][c]+1)%3);});
+  b.addEventListener('mouseenter',function(){hover={row:rowId,col:colId};applyHl();});
+  b.addEventListener('focus',function(){hover={row:rowId,col:colId};applyHl();});
+  b.addEventListener('mouseleave',function(){hover=null;applyHl();});
+  b.addEventListener('blur',function(){hover=null;applyHl();});
+  return b;
+}
+
+function applyHl(){
+  var els=$('grid').querySelectorAll('.hl');
+  for(var k=0;k<els.length;k++){els[k].classList.remove('hl');}
+  if(!hover)return;
+  var all=$('grid').querySelectorAll('[data-row],[data-col]');
+  for(var q=0;q<all.length;q++){var e=all[q];if(e.dataset.row===hover.row||e.dataset.col===hover.col){e.classList.add('hl');}}
+}
+
+function renderCase(){
+  var info=p.info||{},any=false,wrap=$('caseGroups');
+  wrap.innerHTML='';
+  [['Şüpheliler',p.suspects,'user',info.suspects],['Silahlar',p.weapons,'knife',info.weapons],['Yerler',p.places,'pin',info.places]].forEach(function(g){
+    var arr=g[3]||[];
+    if(!arr.some(function(x){return x;}))return;
+    any=true;
+    var gr=mk('div','cgroup');var h3=mk('h3');h3.innerHTML=ic(g[2]);h3.appendChild(document.createTextNode(g[0]));gr.appendChild(h3);
+    g[1].forEach(function(name,i){var c=mk('div','ccard');var st=mk('strong');st.innerHTML=ic(g[2]);st.appendChild(document.createTextNode(name));c.appendChild(st);if(arr[i]){c.appendChild(mk('span','',arr[i].split(' | ').join('\n')));}gr.appendChild(c);});
+    wrap.appendChild(gr);
+  });
+  $('intro').textContent=p.intro||'';
+  $('intro').style.display=p.intro?'block':'none';
+  $('caseInfo').style.display=(any||p.intro)?'block':'none';
+}
+
+function fit(){
+  var wrap=$('gridscroll');
+  var wrapW=wrap.clientWidth||window.innerWidth-40;
+  var narrow=window.innerWidth<900;
+  var lab=narrow?84:Math.min(200,Math.max(110,Math.round(wrapW*0.16)));
+  var gap=4,spacer=12;
+  var cw=Math.floor((wrapW-lab-spacer-gap*(2*n+2))/(2*n));
+  var ch=narrow?999:Math.floor((window.innerHeight-330)/(2*n+2.6));
+  var cell=Math.max(34,Math.min(cw,ch,96));
+  var g=$('grid');
+  g.style.setProperty('--cell',cell+'px');
+  g.style.setProperty('--lab',lab+'px');
+  g.style.setProperty('--hd',Math.max(100,Math.min(180,Math.round(cell*2.5)))+'px');
+  g.style.setProperty('--fs',Math.max(13,Math.min(22,Math.round(cell*0.27)))+'px');
+}
+
+var CATS=['S','W','P'];
+function loc(X,i,Y,j){var k=X+Y;if(k==='SW')return['ws',j,i];if(k==='WS')return['ws',i,j];if(k==='WP')return['wp',i,j];if(k==='PW')return['wp',j,i];if(k==='PS')return['ps',i,j];return['ps',j,i];}
+function get(X,i,Y,j){var l=loc(X,i,Y,j);return cs.st[l[0]][l[1]][l[2]];}
+function put(X,i,Y,j,v){var l=loc(X,i,Y,j);if(cs.st[l[0]][l[1]][l[2]]===0){cs.st[l[0]][l[1]][l[2]]=v;return true;}return false;}
+
+function propagate(){
+  var changed=true,guard=0,total=0;
+  while(changed&&guard++<60){
+    changed=false;
+    var a,b,X,Y,Z,i,j,k;
+    for(a=0;a<3;a++)for(b=0;b<3;b++){
+      if(a===b)continue;X=CATS[a];Y=CATS[b];
+      for(i=0;i<n;i++){
+        var yes=[],no=0,blankIdx=-1;
+        for(j=0;j<n;j++){var v=get(X,i,Y,j);if(v===2)yes.push(j);else if(v===1)no++;else blankIdx=j;}
+        if(yes.length===1){for(j=0;j<n;j++){if(j!==yes[0]&&put(X,i,Y,j,1)){changed=true;total++;}}}
+        else if(yes.length===0&&no===n-1&&blankIdx>=0){if(put(X,i,Y,blankIdx,2)){changed=true;total++;}}
+      }
+    }
+    for(a=0;a<3;a++)for(b=0;b<3;b++)for(var c=0;c<3;c++){
+      if(a===b||b===c||a===c)continue;X=CATS[a];Y=CATS[b];Z=CATS[c];
+      for(i=0;i<n;i++)for(j=0;j<n;j++){
+        if(get(X,i,Y,j)!==2)continue;
+        for(k=0;k<n;k++){
+          var t=get(Y,j,Z,k);
+          if(t===2){if(put(X,i,Z,k,2)){changed=true;total++;}}
+          else if(t===1){if(put(X,i,Z,k,1)){changed=true;total++;}}
+        }
+      }
+    }
+  }
+  return total;
+}
+
+function conflicts(){
+  var bad={};
+  function mark(X,i,Y,j){var l=loc(X,i,Y,j);bad[l[0]+':'+l[1]+':'+l[2]]=1;}
+  var a,b,i,j,k,X,Y,Z;
+  for(a=0;a<3;a++)for(b=0;b<3;b++){
+    if(a===b)continue;X=CATS[a];Y=CATS[b];
+    for(i=0;i<n;i++){
+      var yes=[],no=0;
+      for(j=0;j<n;j++){var v=get(X,i,Y,j);if(v===2)yes.push(j);else if(v===1)no++;}
+      if(yes.length>1){yes.forEach(function(q){mark(X,i,Y,q);});}
+      if(no===n){for(j=0;j<n;j++){mark(X,i,Y,j);}}
+    }
+  }
+  for(a=0;a<3;a++)for(b=0;b<3;b++)for(var c=0;c<3;c++){
+    if(a===b||b===c||a===c)continue;X=CATS[a];Y=CATS[b];Z=CATS[c];
+    for(i=0;i<n;i++)for(j=0;j<n;j++){
+      if(get(X,i,Y,j)!==2)continue;
+      for(k=0;k<n;k++){
+        var t=get(Y,j,Z,k),u=get(X,i,Z,k);
+        if((t===2&&u===1)||(t===1&&u===2)){mark(X,i,Y,j);mark(Y,j,Z,k);mark(X,i,Z,k);}
+      }
+    }
+  }
+  return bad;
+}
+
+function paint(){
+  var bad=conflicts(),badCount=0,key;
+  for(key in bad){badCount++;}
+  ['ws','wp','ps'].forEach(function(m){
+    cellEls[m].forEach(function(row,r){
+      row.forEach(function(el,c){
+        var v=cs.st[m][r][c];
+        var want=v===1?'x':v===2?'check':'';if(el.dataset.m!==want){el.dataset.m=want;el.innerHTML=want?ic(want):'';}
+        el.className='cell'+(v===1?' x':v===2?' t':'')+(bad[m+':'+r+':'+c]?' bad':'');
+        el.setAttribute('aria-label',el.dataset.label+': '+(v===1?'çarpı':v===2?'tik':'boş'));
+      });
+    });
+  });
+  applyHl();
+  var st=$('status');
+  if(badCount>0){st.textContent='Çelişki var: kırmızı çerçeveli kutulara bakın.';st.className='status warn';}
+  else{st.textContent='';st.className='status';}
+  paintClues();
+}
+
+function pushHist(){hist.push(JSON.stringify(cs.st));if(hist.length>200)hist.shift();}
+function persist(){store.states[p.id]=cs;save();}
+function setCell(m,r,c,v){
+  pushHist();cs.st[m][r][c]=v;
+  if($('autoChk').checked){propagate();}
+  persist();paint();
+}
+
+function renderClues(){
+  var ol=$('clues');ol.innerHTML='';
+  p.clues.forEach(function(text,i){
+    var li=mk('li');var b=mk('button','clue',text);b.type='button';b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',function(){cs.done[i]=!cs.done[i];persist();paintClues();});
+    li.appendChild(b);ol.appendChild(li);
+  });
+}
+function paintClues(){
+  var btns=$('clues').querySelectorAll('.clue'),d=0;
+  for(var i=0;i<btns.length;i++){var on=!!cs.done[i];btns[i].setAttribute('aria-pressed',on?'true':'false');if(on)d++;}
+  $('clueCount').textContent=d+' / '+p.clues.length+' işlendi';
+}
+
+$('undoBtn').addEventListener('click',function(){if(!hist.length)return;cs.st=JSON.parse(hist.pop());persist();paint();});
+$('inferBtn').addEventListener('click',function(){
+  pushHist();var t=propagate();persist();paint();
+  if(t===0){hist.pop();var s=$('status');if(!s.classList.contains('warn')){s.textContent='Yeni kesin çıkarım yok. İpuçlarından devam edin.';}}
+});
+$('clearBtn').addEventListener('click',function(){pushHist();cs.st=newState(n,0).st;persist();paint();});
+
+['aS','aW','aP'].forEach(function(id){$(id).addEventListener('change',function(){cs.ans={s:+$('aS').value,w:+$('aW').value,p:+$('aP').value};persist();$('verdict').className='verdict';});});
+$('checkBtn').addEventListener('click',function(){
+  var v=$('verdict');var s=+$('aS').value,w=+$('aW').value,q=+$('aP').value;
+  if(s<0||w<0||q<0){v.className='verdict show info';v.textContent='Önce üç cevabı da seçin.';return;}
+  if(!p.answer){v.className='verdict show info';v.textContent='Bu bulmaca için çözüm girilmemiş. Cevabı kitaptaki çözümler bölümünden kontrol edin ya da “Düzenle” ile Cevap satırı ekleyin.';return;}
+  var ok=(s===p.answer.s?1:0)+(w===p.answer.w?1:0)+(q===p.answer.p?1:0);
+  if(ok===3){v.className='verdict show good';v.textContent='Doğru. Katil yakalandı: '+p.suspects[s]+', '+p.weapons[w]+', '+p.places[q]+'.';stopTimer();cs.solved=true;persist();updateTag();renderSelect();}
+  else{v.className='verdict show bad';v.textContent='Henüz değil. Üç cevaptan '+ok+' tanesi doğru.';}
+});
+
+var tSec=0,tId=null;
+function showTimer(){var m=Math.floor(tSec/60),s=tSec%60;$('timer').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+function startTimer(){if(tId)return;tId=setInterval(function(){tSec++;showTimer();},1000);setBtn($('tStart'),'pause','Duraklat');}
+function stopTimer(){if(tId){clearInterval(tId);tId=null;}setBtn($('tStart'),'play','Başlat');}
+$('tStart').addEventListener('click',function(){if(tId){stopTimer();}else{startTimer();}});
+$('tReset').addEventListener('click',function(){stopTimer();tSec=0;showTimer();});
+
+$('puzzleSel').addEventListener('change',function(){openPuzzle(this.value);});
+$('nextBtn').addEventListener('click',function(){
+  var i=ordered.indexOf(puzzles.filter(function(q){return q.id===p.id;})[0]);
+  if(i<0||!ordered.length)return;
+  openPuzzle(ordered[(i+1)%ordered.length].id);
+});
+$('presentBtn').addEventListener('click',function(){
+  var on=document.body.classList.toggle('present');this.setAttribute('aria-pressed',on?'true':'false');setBtn(this,on?'exit':'screen',on?'Sunum modundan çık':'Sunum');
+  if(on){var t=$('themeBtn');}
+  fit();
+});
+$('themeBtn').addEventListener('click',function(){
+  var cur=document.documentElement.getAttribute('data-theme');
+  var isDark=cur?cur==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var next=isDark?'light':'dark';document.documentElement.setAttribute('data-theme',next);store.theme=next;save();
+});
+if(store.theme){document.documentElement.setAttribute('data-theme',store.theme);}
+
+var editingId=null,delArmed=false,delTimer=null;
+function serialize(q){
+  var L=['Başlık: '+q.title];
+  if(q.level){L.push('Seviye: '+q.level);}
+  if(q.intro){L.push('Giriş: '+q.intro);}
+  L.push('Şüpheliler: '+q.suspects.join(', '),'Silahlar: '+q.weapons.join(', '),'Yerler: '+q.places.join(', '));
+  var inf=q.info||{},IL=[];
+  [['suspects','suspects'],['weapons','weapons'],['places','places']].forEach(function(k){(inf[k[0]]||[]).forEach(function(t,i){if(t){IL.push(q[k[1]][i]+': '+t);}});});
+  if(IL.length){L.push('Bilgiler:');IL.forEach(function(x){L.push(x);});}
+  L.push('İpuçları:');
+  q.clues.forEach(function(c){L.push('- '+c);});
+  if(q.answer){L.push('Cevap: '+q.suspects[q.answer.s]+' | '+q.weapons[q.answer.w]+' | '+q.places[q.answer.p]);}
+  return L.join('\n');
+}
+function splitList(s){return s.split(',').map(function(x){return x.trim();}).filter(Boolean);}
+function cleanClue(s){return s.replace(/^\s*(?:[-•*]|\d+[.)])\s*/,'').trim();}
+function parse(text){
+  var d={title:'',level:'',intro:'',il:[],s:[],w:[],p:[],c:[],a:null},mode=null;
+  text.split(/\r?\n/).forEach(function(raw){
+    var line=raw.trim();if(!line)return;
+    var m=line.match(/^([^:]{3,12}):\s*(.*)$/);var key=m?norm(m[1]):null;
+    if(key==='baslik'){d.title=m[2].trim();mode=null;}
+    else if(key==='supheliler'){d.s=splitList(m[2]);mode=null;}
+    else if(key==='silahlar'){d.w=splitList(m[2]);mode=null;}
+    else if(key==='yerler'){d.p=splitList(m[2]);mode=null;}
+    else if(key==='seviye'){d.level=m[2].trim();mode=null;}
+    else if(key==='giris'){d.intro=m[2].trim();mode='g';}
+    else if(key==='bilgiler'){mode='i';}
+    else if(key==='ipuclari'){mode='c';if(m[2].trim())d.c.push(cleanClue(m[2]));}
+    else if(key==='cevap'){d.a=m[2].split('|').map(function(x){return x.trim();});mode=null;}
+    else if(mode==='c'){var t=cleanClue(line);if(t)d.c.push(t);}
+    else if(mode==='g'){d.intro+=(d.intro?' ':'')+line;}
+    else if(mode==='i'){var im=line.match(/^(.+?):\s*(.+)$/);if(im){d.il.push([im[1].trim(),im[2].trim()]);}else if(d.il.length){d.il[d.il.length-1][1]+=' '+line;}}
+  });
+  var k=d.s.length;
+  if(k<2||k>6)return{error:'Şüpheli sayısı 2 ile 6 arasında olmalı.'};
+  if(d.w.length!==k||d.p.length!==k)return{error:'Şüpheli, silah ve yer sayıları aynı olmalı (şu an '+d.s.length+', '+d.w.length+', '+d.p.length+').'};
+  if(!d.c.length)return{error:'En az bir ipucu yazın.'};
+  var out={title:d.title||'Bulmaca',suspects:d.s,weapons:d.w,places:d.p,clues:d.c};
+  if(d.level){out.level=d.level;}
+  if(d.intro){out.intro=d.intro;}
+  if(d.il.length){
+    var info={suspects:new Array(k).fill(''),weapons:new Array(k).fill(''),places:new Array(k).fill('')};
+    var bad=null;
+    d.il.forEach(function(e){
+      if(bad)return;
+      var done=false;
+      ['suspects','weapons','places'].forEach(function(cat){
+        if(done)return;
+        var list=cat==='suspects'?d.s:cat==='weapons'?d.w:d.p;
+        for(var z=0;z<list.length;z++){if(norm(list[z])===norm(e[0])){info[cat][z]=e[1];done=true;break;}}
+      });
+      if(!done){bad=e[0];}
+    });
+    if(bad)return{error:'Bilgiler bölümündeki “'+bad+'” listelerde yok. İsim, şüpheli, silah ya da yer adıyla aynı yazılmalı.'};
+    out.info=info;
+  }
+  if(d.a&&d.a.some(Boolean)){
+    if(d.a.length!==3)return{error:'Cevap satırı “kim | silah | yer” biçiminde olmalı.'};
+    function idx(list,x){for(var i=0;i<list.length;i++){if(norm(list[i])===norm(x))return i;}return -1;}
+    var s=idx(d.s,d.a[0]),w=idx(d.w,d.a[1]),q=idx(d.p,d.a[2]);
+    if(s<0||w<0||q<0)return{error:'Cevap satırındaki isimler listelerdekilerle aynı yazılmalı.'};
+    out.answer={s:s,w:w,p:q};
+  }
+  return{puzzle:out};
+}
+function openEditor(id){
+  editingId=id;var q=id?puzzles.filter(function(x){return x.id===id;})[0]:null;
+  $('editorTitle').textContent=q?'Bulmacayı düzenle':'Yeni bulmaca';
+  $('editorText').value=q?serialize(q):'';
+  $('editorErr').textContent='';$('editorMsg').textContent='';
+  $('editorDelete').style.display=(q&&!q.builtin)?'inline-block':'none';
+  $('editor').classList.add('open');
+  $('editorText').focus();
+}
+$('newBtn').addEventListener('click',function(){openEditor(null);});
+$('editBtn').addEventListener('click',function(){
+  if(p.builtin){openEditor(null);$('editorText').value=serialize(p);$('editorErr').textContent='Hazır bulmacalar değiştirilemez. Bu metin yeni bir bulmaca olarak kaydedilir.';}
+  else{openEditor(p.id);}
+});
+$('editorClose').addEventListener('click',function(){$('editor').classList.remove('open');});
+$('editorSave').addEventListener('click',function(){
+  var blocks=$('editorText').value.split(/^[ \t]*-{3,}[ \t]*$/m).map(function(x){return x.trim();}).filter(Boolean);
+  var err=$('editorErr');$('editorMsg').textContent='';
+  if(!blocks.length){err.textContent='Önce bulmaca metnini yazın.';return;}
+  if(editingId&&blocks.length>1){err.textContent='Düzenlerken tek bulmaca olmalı. Birden fazla bulmaca için “Yeni bulmaca” kullanın.';return;}
+  var parsed=[],bi;
+  for(bi=0;bi<blocks.length;bi++){
+    var r=parse(blocks[bi]);
+    if(r.error){err.textContent=(blocks.length>1?(bi+1)+'. bulmaca: ':'')+r.error;return;}
+    parsed.push(r.puzzle);
+  }
+  var firstId=null;
+  parsed.forEach(function(q,i){
+    var existing=null;
+    if(editingId&&i===0){existing=store.custom.filter(function(x){return x.id===editingId;})[0]||null;}
+    else{var key=norm((q.level||'')+'|'+q.title);existing=store.custom.filter(function(x){return norm((x.level||'')+'|'+x.title)===key;})[0]||null;}
+    if(existing){q.id=existing.id;store.custom=store.custom.map(function(x){return x.id===existing.id?q:x;});}
+    else{q.id='c'+Date.now()+'-'+i;store.custom.push(q);}
+    if(firstId===null){firstId=q.id;}
+  });
+  err.textContent='';save();$('editor').classList.remove('open');openPuzzle(firstId);
+});
+$('editorExport').addEventListener('click',function(){
+  if(!store.custom.length){$('editorErr').textContent='Henüz eklenmiş bulmaca yok.';return;}
+  var txt=store.custom.map(serialize).join('\n\n---\n\n');
+  editingId=null;$('editorTitle').textContent='Bulmaca listesi';$('editorDelete').style.display='none';
+  $('editorText').value=txt;$('editorErr').textContent='';
+  $('editorMsg').textContent='Tüm bulmacalar aşağıda. Metni kopyalayıp başka bir tarayıcıda “Yeni bulmaca” alanına yapıştırın ve Kaydet’e basın.';
+  $('editorText').focus();$('editorText').select();
+  try{navigator.clipboard.writeText(txt).catch(function(){});}catch(e){}
+});
+$('editorDelete').addEventListener('click',function(){
+  var b=$('editorDelete');
+  if(!delArmed){delArmed=true;b.textContent='Silmek için tekrar tıklayın';delTimer=setTimeout(function(){delArmed=false;b.textContent='Bulmacayı sil';},3500);return;}
+  clearTimeout(delTimer);delArmed=false;b.textContent='Bulmacayı sil';
+  store.custom=store.custom.filter(function(x){return x.id!==editingId;});delete store.states[editingId];save();
+  $('editor').classList.remove('open');openPuzzle(null);
+});
+
+window.addEventListener('resize',fit);
+function start(){openPuzzle(store.last);}
+try{
+  fetch('puzzles.json').then(function(r){if(!r.ok){throw new Error('http');}return r.json();}).then(function(d){if(Array.isArray(d)&&d.length){BUILTIN=d;}start();}).catch(function(){start();});
+}catch(e){start();}
+
+/* Ekler */
+(function(){
+  var tabs=document.querySelectorAll('.tab');
+  function show(k){
+    for(var i=0;i<tabs.length;i++){var on=tabs[i].dataset.ek===k;tabs[i].setAttribute('aria-selected',on?'true':'false');document.getElementById('ek-'+tabs[i].dataset.ek).hidden=!on;}
+  }
+  function openAppx(k){document.body.classList.add('appx-open');$('appx').hidden=false;show(k||'a');window.scrollTo(0,0);try{history.replaceState(null,'','#ek-'+(k||'a'));}catch(e){}}
+  function closeAppx(){document.body.classList.remove('appx-open');$('appx').hidden=true;try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}fit();}
+  for(var i=0;i<tabs.length;i++){(function(t){t.addEventListener('click',function(){show(t.dataset.ek);try{history.replaceState(null,'','#ek-'+t.dataset.ek);}catch(e){}});})(tabs[i]);}
+  $('appxBtn').addEventListener('click',function(){if(document.body.classList.contains('appx-open')){closeAppx();}else{openAppx('a');}});
+  $('appxBack').addEventListener('click',closeAppx);
+  var m=/^#ek-([abcd])$/.exec(location.hash||'');if(m){openAppx(m[1]);}
+  window.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.body.classList.contains('appx-open')){closeAppx();}});
+})();
+
+/* PWA */
+(function(){
+  var dp=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;document.body.classList.add('can-install');});
+  window.addEventListener('appinstalled',function(){dp=null;document.body.classList.remove('can-install');});
+  $('installBtn').addEventListener('click',function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;document.body.classList.remove('can-install');});});
+  try{
+    if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    }
+  }catch(e){}
+})();
+})();
+</script>
+</body>
+</html>
