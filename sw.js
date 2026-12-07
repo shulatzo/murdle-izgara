@@ -1,5 +1,5 @@
 /* Dedektif Izgarası - service worker */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'izgara-' + VERSION;
 const SHELL = ['./', 'index.html', 'puzzles.json', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon.svg'];
